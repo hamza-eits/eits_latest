@@ -1,0 +1,83 @@
+Date: 07/09/2024
+
+ALTER TABLE `estimate_detail` ADD `unit_net_cost` DECIMAL(15,2) NULL AFTER `DiscountAmountItem`, ADD `vat_per_unit` DECIMAL(15,2) NULL AFTER `unit_net_cost`, ADD `unit_with_vat` DECIMAL(15,2) NULL AFTER `vat_per_unit`, ADD `per_unit_profit_margin` DECIMAL(15,2) NULL AFTER `unit_with_vat`, ADD `per_unit_selling_price` DECIMAL(15,2) NULL AFTER `per_unit_profit_margin`, ADD `quantity` DECIMAL(15,2) NULL AFTER `per_unit_selling_price`, ADD `total_cost_with_vat` DECIMAL(15,2) NULL AFTER `quantity`, ADD `total_profit_margin` DECIMAL(15,2) NULL AFTER `total_cost_with_vat`, ADD `item_total` DECIMAL(15,2) NULL AFTER `total_profit_margin`;
+
+ALTER TABLE `estimate_master` ADD `total_margin` DECIMAL(15,2) NULL AFTER `GrandTotal`, ADD `material_cost` DECIMAL(15,2) NULL AFTER `total_margin`, ADD `labour_cost` DECIMAL(15,2) NULL AFTER `material_cost`, ADD `material_delivery_cost` DECIMAL(15,2) NULL AFTER `labour_cost`;
+ALTER TABLE `estimate_master` ADD `project_cost` DECIMAL(15,2) NULL AFTER `material_delivery_cost`;
+ALTER TABLE `estimate_master` ADD `transport_cost` DECIMAL(15,2) NULL AFTER `labour_cost`;
+ALTER TABLE `leads` ADD `BOQ_number` VARCHAR(100) NULL DEFAULT NULL AFTER `remarks`;
+
+
+change v_estimate_detail
+change v_estimate_master
+
+
+---------------------------------------------System updated--------------------------------------------
+ALTER TABLE `invoice_detail` ADD `is_surplus` INT NULL DEFAULT '0' AFTER `net_weight`;
+---------------------------------------------System updated--------------------------------------------
+
+ALTER TABLE `invoice_master` ADD `production_qty` DECIMAL(15,2) NULL DEFAULT NULL COMMENT 'in kgs' AFTER `grand_total`, ADD `output_qty` DECIMAL(15,2) NULL DEFAULT NULL COMMENT 'in kgs' AFTER `production_qty`, ADD `surplus_qty` DECIMAL(15,2) NULL DEFAULT NULL COMMENT 'in kgs' AFTER `output_qty`;
+---------------------------------------------System updated--------------------------------------------
+
+ALTER TABLE `recipes` CHANGE `creator_id` `created_by` BIGINT(20) NULL DEFAULT NULL;
+ALTER TABLE `vouchers` CHANGE `creator_id` `created_by` BIGINT(20) UNSIGNED NULL DEFAULT NULL;
+ALTER TABLE `invoice_master` CHANGE `creator_id` `created_by` BIGINT(20) UNSIGNED NULL DEFAULT NULL;
+
+---------------------------------------------System updated--------------------------------------------
+ALTER TABLE `invoice_master` ADD `output_bags` DECIMAL(15,2) NULL AFTER `surplus_qty`, ADD `surplus_bags` DECIMAL(15,2) NULL AFTER `output_bags`;
+---------------------------------------------System updated--------------------------------------------
+ALTER TABLE `invoice_master` ADD `bags` DECIMAL(15,3) NULL AFTER `total`;
+
+ALTER TABLE `recipes` ADD `item_id` BIGINT(20) NULL AFTER `id`;
+
+---------------------------------------------System updated--------------------------------------------
+ALTER TABLE `invoice_detail` ADD `per_unit_price_stock` DECIMAL(15,2) NULL AFTER `is_surplus`;
+ALTER TABLE `invoice_detail` ADD `total_price_stock` DECIMAL(15,2) NULL AFTER `per_unit_price_new_value`;
+ALTER TABLE `invoice_master` ADD `sub_total_stock` DECIMAL(14,2) NULL AFTER `production_material_tons`;
+ALTER TABLE `invoice_master` ADD `bag_type_id` BIGINT(20) NULL AFTER `total_bags`, ADD `bag_type_name` VARCHAR(255) NULL AFTER `bag_type_id`, ADD `total_net_weight` DECIMAL(15,3) NULL AFTER `bag_type_name`, ADD `total_gross_weight` DECIMAL(15,3) NULL AFTER `total_net_weight`;
+ALTER TABLE `invoice_master` ADD `empty_bag_weight` DECIMAL(15,3) NULL AFTER `total_bags`;
+ALTER TABLE `invoice_master` ADD `is_x_freight` VARCHAR(2) NULL AFTER `commission_amount`;
+ALTER TABLE `vouchers` ADD `invoice_master_id` BIGINT(20) NULL AFTER `chart_of_account_id`;
+ALTER TABLE `voucher_details` ADD `invoice_master_id` BIGINT(20) NULL AFTER `chart_of_account_id`;
+---------------------------------------------System updated--------------------------------------------
+TRUNCATE `invoice_details`;
+TRUNCATE `invoice_masters`;
+TRUNCATE `journals`;
+TRUNCATE `vouchers`;
+TRUNCATE `voucher_details`;
+
+---------------------------------------------System updated-------------------------------------------- 
+
+ALTER TABLE `follow_ups` ADD `created_by` BIGINT(20) NULL AFTER `remarks`;
+ALTER TABLE `follow_ups` ADD `updated_by` BIGINT(20) NULL AFTER `created_by`;
+
+ALTER TABLE `lead_activities` ADD `created_by` BIGINT(20) NULL AFTER `remarks`;
+ALTER TABLE `lead_activities` ADD `updated_by` BIGINT(20) NULL AFTER `created_by`;
+
+---------------------------------------------System updated-------------------------------------------- 
+ALTER TABLE `items` ADD `item_type_id` BIGINT(20) NULL AFTER `id`;
+ALTER TABLE `items` ADD `chart_of_account_id` BIGINT(20) NULL AFTER `is_active`;
+ALTER TABLE `items` ADD `check_stock_qty` TINYINT(1) NOT NULL DEFAULT '1' AFTER `is_active`;
+
+new module Item Type added
+---------------------------------------------System updated-------------------------------------------- 
+
+
+ALTER TABLE `invoice_masters` ADD `lead_id` BIGINT(20) NULL AFTER `status`;---------------------------------------------System updated-------------------------------------------- 
+---------------------------------------------System updated-------------------------------------------- 
+ALTER TABLE `leads` ADD `customer_id` BIGINT(20) NULL AFTER `date`;
+---------------------------------------------System updated-------------------------------------------- 
+ALTER TABLE `invoice_masters` ADD `description` TEXT NULL AFTER `business_id`;
+ALTER TABLE `invoice_masters` ADD `customer_terms` MEDIUMTEXT NULL AFTER `description`;
+
+
+
+TRUNCATE `invoice_details`; TRUNCATE `invoice_masters`; TRUNCATE `journals`; TRUNCATE `vouchers`; TRUNCATE `voucher_details`;
+
+
+
+---------------------------------------------System updated-------------------------------------------- 
+
+ALTER TABLE `invoice_masters` ADD `is_revised` INT NOT NULL DEFAULT '0' AFTER `is_knocked_off`;
+ALTER TABLE `invoice_masters` ADD `version_no` INT NULL DEFAULT '0' AFTER `reference_no`;
+---------------------------------------------System updated-------------------------------------------- 

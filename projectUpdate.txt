@@ -1,0 +1,10 @@
+
+17-03-25
+pending - show inventory on purchase invoice posting
+pending - dont save or update invoice if it has no details
+pending - update type in expense controller change expense to exp
+pending - itemwaise report
+pending - balance sheet
+pending - pnl
+pending - tax edit and incl and excl cal
+pending - seprate quotatioan and invoice for services they dont have inventory 

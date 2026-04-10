@@ -1,0 +1,46 @@
+/**
+     * @param $supplier_id
+     * @param $item_id
+     * @param $quantity
+     * @return float
+     */
+
+    public static function getMaxItemPurchaseBySupplier($supplier_id,$item_id,$quantity)
+    {
+        $maxPurchase = DB::table('invoice_masters as master')
+            ->join('invoice_details as detail', 'master.id', '=', 'detail.invoice_master_id')
+            ->where('master.supplier_id', $supplier_id)
+            ->where('detail.item_id', $item_id)
+            ->select(
+                'master.id as invoice_master_id', 
+                'master.supplier_id as supplier_id',
+                'master.invoice_no as invoice_no',
+                'master.date as invoice_date',
+                'detail.item_id as item_id',
+                'detail.purchase_unit_price as purchase_unit_price',
+                'detail.cost_unit_price as cost_unit_price',
+                'detail.tax_rate as tax_rate'
+            ) 
+            ->orderBy('detail.cost_unit_price', 'desc') 
+            ->first();
+
+            $gossAmount = $maxPurchase->purchase_unit_price * $quantity;
+            $taxAmount = ($maxPurchase->purchase_unit_price * $maxPurchase->tax_rate / 100)*$quantity;
+
+        $data = [
+            'item_id' => $item_id,
+            'quantity' => $quantity,
+            'purchase_unit_price' => $maxPurchase->purchase_unit_price,
+            'cost_unit_price' => $maxPurchase->cost_unit_price,
+            'gross_amount' => $gossAmount,
+            'net_amount' => $gossAmount,
+            'tax_type' => 'exclusive',
+            'tax_rate' => $maxPurchase->tax_rate,
+            'tax_amount' => $taxAmount,
+            'total' => $gossAmount + $taxAmount
+        ];    
+       
+
+        return $data;        
+
+    }
